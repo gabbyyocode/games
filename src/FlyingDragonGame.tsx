@@ -23,9 +23,9 @@ type Obstacle = {
 };
 
 type GamePhase = "ready" | "playing" | "over";
-type ThemeId = "sky" | "volcano" | "forest" | "ice" | "desert" | "night" | "galaxy" | "football" | "wind" | "jungle";
-type DragonSkinId = "classic" | "ember" | "moss" | "frost" | "royal" | "football" | "gangsta" | "rudolph" | "wind" | "tuxedo" | "dragonfruit" | "milkyway" | "scansoriopterygid" | "purple-lightning";
-type DragonAccessory = "flame" | "leaves" | "ice" | "crown" | "spots" | "gangsta" | "deer" | "wind" | "cat" | "dragonfruit" | "milkyway" | "scansoriopterygid" | "none";
+type ThemeId = "sky" | "volcano" | "forest" | "ice" | "desert" | "night" | "galaxy" | "football" | "wind" | "jungle" | "bathroom";
+type DragonSkinId = "classic" | "ember" | "moss" | "frost" | "royal" | "football" | "gangsta" | "rudolph" | "wind" | "tuxedo" | "dragonfruit" | "milkyway" | "scansoriopterygid" | "lego" | "purple-lightning" | "poop-dragon";
+type DragonAccessory = "flame" | "leaves" | "ice" | "crown" | "spots" | "gangsta" | "deer" | "wind" | "cat" | "dragonfruit" | "milkyway" | "scansoriopterygid" | "lego" | "poop" | "none";
 type DragonRarity = "Noob" | "Common" | "Epic" | "Legendary" | "Ultra" | "???";
 
 type WorldTheme = {
@@ -65,9 +65,18 @@ type DragonCollection = {
   unlockedSkinIds: DragonSkinId[];
   equippedSkinId: DragonSkinId;
   unlockedThemeIds: ThemeId[];
+  earnedBadgeIds: string[];
 };
 
 const DRAGON_COLLECTION_KEY = "flyingDragonCollection";
+
+const DRAGON_BADGES = [
+  { id: "first-flight", name: "First Flight", icon: "🐣", score: 1, reward: 1 },
+  { id: "sky-explorer", name: "Sky Explorer", icon: "☁️", score: 5, reward: 2 },
+  { id: "dragon-daredevil", name: "Dragon Daredevil", icon: "🔥", score: 10, reward: 3 },
+  { id: "high-flyer", name: "High Flyer", icon: "🌟", score: 25, reward: 5 },
+  { id: "sky-legend", name: "Sky Legend", icon: "🏆", score: 50, reward: 10 },
+] as const;
 
 const DRAGON_SKINS: DragonSkin[] = [
   {
@@ -292,6 +301,23 @@ const DRAGON_SKINS: DragonSkin[] = [
     accessory: "scansoriopterygid",
   },
   {
+    id: "lego",
+    name: "LEGO Dragon",
+    icon: "🧱",
+    rarity: "Legendary",
+    cost: 15,
+    preview: "#e3312b",
+    body: "#e3312b",
+    bodyDark: "#9e201f",
+    wing: "#1674c8",
+    wingLine: "rgba(255, 215, 72, 0.9)",
+    belly: "#ffd447",
+    snout: "#ffd447",
+    horn: "#49a942",
+    accent: "#49a942",
+    accessory: "lego",
+  },
+  {
     id: "purple-lightning",
     name: "Purple Lightning",
     icon: "⚡",
@@ -307,6 +333,23 @@ const DRAGON_SKINS: DragonSkin[] = [
     horn: "#b354f4",
     accent: "#ffe65c",
     accessory: "none",
+  },
+  {
+    id: "poop-dragon",
+    name: "Poop Dragon",
+    icon: "💩",
+    rarity: "Noob",
+    cost: 0,
+    preview: "#8c542d",
+    body: "#9b6035",
+    bodyDark: "#62391f",
+    wing: "#79b83d",
+    wingLine: "rgba(218, 255, 142, 0.82)",
+    belly: "#c88b52",
+    snout: "#b8753d",
+    horn: "#ead08a",
+    accent: "#8ed64b",
+    accessory: "poop",
   },
 ];
 
@@ -336,9 +379,10 @@ function drawMysteriCloudReward() {
 
 const DEFAULT_DRAGON_COLLECTION: DragonCollection = {
   tokens: 0,
-  unlockedSkinIds: ["classic"],
-  equippedSkinId: "classic",
-  unlockedThemeIds: ["sky"],
+  unlockedSkinIds: ["classic", "poop-dragon"],
+  equippedSkinId: "poop-dragon",
+  unlockedThemeIds: ["sky", "bathroom"],
+  earnedBadgeIds: [],
 };
 
 function isDragonSkinId(value: unknown): value is DragonSkinId {
@@ -376,20 +420,26 @@ function loadDragonCollection(): DragonCollection {
       throw new Error("Saved dragon collection has invalid unlocked worlds.");
     }
 
+    const earnedBadgeIds = collection.earnedBadgeIds ?? [];
+    if (!Array.isArray(earnedBadgeIds) || !earnedBadgeIds.every((id) => typeof id === "string")) {
+      throw new Error("Saved dragon collection has invalid badges.");
+    }
+
     const unlockedSkinIds = Array.from(
-      new Set<DragonSkinId>(["classic", ...collection.unlockedSkinIds]),
+      new Set<DragonSkinId>(["classic", "poop-dragon", ...collection.unlockedSkinIds]),
     );
     const equippedSkinId = unlockedSkinIds.includes(collection.equippedSkinId)
       ? collection.equippedSkinId
       : "classic";
 
-    const unlockedThemeIds = Array.from(new Set<ThemeId>(["sky", ...savedThemeIds]));
+    const unlockedThemeIds = Array.from(new Set<ThemeId>(["sky", "bathroom", ...savedThemeIds]));
 
     return {
       tokens: collection.tokens,
       unlockedSkinIds,
       equippedSkinId,
       unlockedThemeIds,
+      earnedBadgeIds: Array.from(new Set<string>(earnedBadgeIds)),
     };
   } catch (error) {
     console.error("Could not load the saved Flying Dragon collection.", error);
@@ -527,6 +577,19 @@ const WORLD_THEMES: WorldTheme[] = [
     near: "#286d4b",
     sea: ["#49a574", "#1f694f"],
     cloud: "rgba(236, 255, 216, 0.62)",
+  },
+  {
+    id: "bathroom",
+    name: "Bathroom",
+    icon: "🚽",
+    cost: 0,
+    sky: ["#d9e8ed", "#edf3ef", "#f7eee2"],
+    sun: "rgba(255, 255, 255, 0.78)",
+    sunGlow: "rgba(255, 255, 255, 0.26)",
+    far: "#cbd8d4",
+    near: "#b8c5c0",
+    sea: ["#b5dce2", "#779ca5"],
+    cloud: "rgba(255, 255, 255, 0.72)",
   },
 ];
 
@@ -1619,6 +1682,171 @@ function drawSpaceship(
   context.restore();
 }
 
+function drawPoopFartTrail(context: CanvasRenderingContext2D, dragonY: number, time: number) {
+  for (let puff = 0; puff < 7; puff += 1) {
+    const age = (time * 1.15 + puff * 0.31) % 1.8;
+    const x = DRAGON_X - 37 - age * 28;
+    const y = dragonY + Math.sin(time * 4 + puff * 1.7) * 8 + ((puff % 3) - 1) * 5;
+    const radius = 4 + age * 4;
+
+    context.save();
+    context.globalAlpha = 0.62 * (1 - age / 1.8);
+    context.fillStyle = puff % 2 === 0 ? "#8bdb42" : "#b3e84e";
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.arc(x - radius * 0.75, y + 2, radius * 0.72, 0, Math.PI * 2);
+    context.arc(x + radius * 0.72, y + 2, radius * 0.76, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+}
+
+function drawPeeRain(context: CanvasRenderingContext2D, time: number, dragonY: number) {
+  for (let drop = 0; drop < 24; drop += 1) {
+    const x = (drop * 137 + 41) % WIDTH;
+    const speed = 115 + (drop % 5) * 24;
+    const y = ((time * speed + drop * 79) % (HEIGHT + 80)) - 40;
+    if (y > FLOOR_Y - 10) continue;
+    if (Math.abs(x - DRAGON_X) < 52 && Math.abs(y - dragonY) < 55) continue;
+
+    context.save();
+    context.translate(x, y);
+    context.rotate(-0.12);
+    context.globalAlpha = 0.82;
+    context.fillStyle = drop % 3 === 0 ? "#ffd34a" : "#f2bc27";
+    context.beginPath();
+    context.moveTo(0, -8);
+    context.quadraticCurveTo(2, -3, 5, 2);
+    context.arc(0, 2, 5, 0, Math.PI);
+    context.quadraticCurveTo(-2, -3, 0, -8);
+    context.fill();
+    context.restore();
+  }
+}
+
+function drawPoopDragon(
+  context: CanvasRenderingContext2D,
+  y: number,
+  velocity: number,
+  elapsed: number,
+  skin: DragonSkin,
+) {
+  const tilt = Math.max(-0.42, Math.min(0.48, velocity / 1150));
+  const wingBeat = Math.sin(elapsed * 10) * 0.24;
+  context.save();
+  context.translate(DRAGON_X, y);
+  context.rotate(tilt);
+
+  context.fillStyle = "rgba(42, 34, 69, 0.2)";
+  context.beginPath();
+  context.ellipse(-1, 25, 31, 7, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = skin.bodyDark;
+  context.beginPath();
+  context.moveTo(-14, 8);
+  context.quadraticCurveTo(-44, 21, -48, 5);
+  context.quadraticCurveTo(-34, 12, -24, -4);
+  context.lineTo(-16, -2);
+  context.closePath();
+  context.fill();
+
+  context.save();
+  context.translate(-5, -8);
+  context.rotate(wingBeat);
+  context.fillStyle = skin.wing;
+  context.beginPath();
+  context.moveTo(0, 5);
+  context.quadraticCurveTo(-3, -33, -38, -40);
+  context.quadraticCurveTo(-34, -13, -13, 9);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = skin.wingLine;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(-4, 3);
+  context.lineTo(-31, -31);
+  context.moveTo(-8, 4);
+  context.lineTo(-30, -14);
+  context.stroke();
+  context.restore();
+
+  const bodyGradient = context.createLinearGradient(-24, -28, 24, 20);
+  bodyGradient.addColorStop(0, "#bd824a");
+  bodyGradient.addColorStop(0.55, skin.body);
+  bodyGradient.addColorStop(1, skin.bodyDark);
+  context.fillStyle = bodyGradient;
+  context.beginPath();
+  context.ellipse(-4, 7, 26, 15, -0.08, 0, Math.PI * 2);
+  context.ellipse(-5, -5, 20, 14, -0.12, 0, Math.PI * 2);
+  context.ellipse(3, -17, 14, 13, 0, 0, Math.PI * 2);
+  context.quadraticCurveTo(16, -32, 8, -35);
+  context.quadraticCurveTo(19, -36, 20, -27);
+  context.quadraticCurveTo(21, -18, 12, -16);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = skin.bodyDark;
+  context.lineWidth = 2;
+  context.stroke();
+
+  context.fillStyle = skin.belly;
+  context.beginPath();
+  context.ellipse(-3, 15, 13, 5, 0, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "rgba(255, 220, 159, 0.66)";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(-4, 4, 7, 0.35, 2.45);
+  context.stroke();
+
+  context.strokeStyle = skin.bodyDark;
+  context.lineWidth = 5;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(-12, 16);
+  context.lineTo(-14, 23);
+  context.moveTo(5, 16);
+  context.lineTo(3, 23);
+  context.stroke();
+
+  context.fillStyle = skin.horn;
+  context.beginPath();
+  context.moveTo(-4, -26);
+  context.lineTo(-9, -35);
+  context.lineTo(1, -30);
+  context.moveTo(9, -27);
+  context.lineTo(16, -35);
+  context.lineTo(16, -25);
+  context.fill();
+
+  context.fillStyle = skin.snout;
+  context.beginPath();
+  context.ellipse(28, -5, 13, 8, 0.08, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#302239";
+  context.beginPath();
+  context.arc(19, -14, 3.2, 0, Math.PI * 2);
+  context.arc(30, -13, 3.2, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#fff";
+  context.beginPath();
+  context.arc(20, -15, 1, 0, Math.PI * 2);
+  context.arc(31, -14, 1, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = skin.bodyDark;
+  context.beginPath();
+  context.arc(32, -6, 1.4, 0, Math.PI * 2);
+  context.arc(38, -6, 1.4, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = skin.bodyDark;
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.moveTo(25, 2);
+  context.quadraticCurveTo(31, 6, 37, 1);
+  context.stroke();
+  context.restore();
+}
+
 function drawDragon(
   context: CanvasRenderingContext2D,
   y: number,
@@ -1627,6 +1855,11 @@ function drawDragon(
   skin: DragonSkin,
   glowTime: number,
 ) {
+  if (skin.id === "poop-dragon") {
+    drawPoopDragon(context, y, velocity, elapsed, skin);
+    return;
+  }
+
   const tilt = Math.max(-0.42, Math.min(0.48, velocity / 1150));
   const wingBeat = Math.sin(elapsed * 10) * 0.24;
   context.save();
@@ -1806,8 +2039,44 @@ function drawDragon(
     context.fillStyle = skin.body;
   }
   context.beginPath();
-  context.ellipse(-3, 3, 27, 19, -0.08, 0, Math.PI * 2);
+  if (skin.accessory === "lego") {
+    context.roundRect(-29, -16, 51, 37, 8);
+  } else {
+    context.ellipse(-3, 3, 27, 19, -0.08, 0, Math.PI * 2);
+  }
   context.fill();
+  if (skin.accessory === "lego") {
+    context.strokeStyle = skin.bodyDark;
+    context.lineWidth = 2;
+    context.stroke();
+    context.save();
+    context.beginPath();
+    context.roundRect(-29, -16, 51, 37, 8);
+    context.clip();
+    context.fillStyle = "#f4b52d";
+    context.fillRect(-18, -3, 13, 9);
+    context.fillStyle = "#1674c8";
+    context.fillRect(1, -8, 15, 10);
+    context.strokeStyle = skin.bodyDark;
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.moveTo(-29, 1);
+    context.lineTo(22, 1);
+    context.moveTo(-3, -16);
+    context.lineTo(-3, -8);
+    context.moveTo(11, 2);
+    context.lineTo(11, 12);
+    context.stroke();
+    for (const [studX, studY] of [[-19, -14], [-5, -14], [9, -14]]) {
+      context.fillStyle = "#ff6651";
+      context.beginPath();
+      context.roundRect(studX - 4, studY - 3, 8, 6, 2);
+      context.fill();
+      context.fillStyle = "rgba(255, 238, 210, 0.72)";
+      context.fillRect(studX - 2, studY - 2, 4, 1);
+    }
+    context.restore();
+  }
   if (skin.accessory === "scansoriopterygid") {
     context.fillStyle = skin.bodyDark;
     context.beginPath();
@@ -1908,8 +2177,17 @@ function drawDragon(
 
   context.fillStyle = skin.body;
   context.beginPath();
-  context.ellipse(18, -6, 19, 16, 0.08, 0, Math.PI * 2);
+  if (skin.accessory === "lego") {
+    context.roundRect(8, -21, 23, 29, 5);
+  } else {
+    context.ellipse(18, -6, 19, 16, 0.08, 0, Math.PI * 2);
+  }
   context.fill();
+  if (skin.accessory === "lego") {
+    context.strokeStyle = skin.bodyDark;
+    context.lineWidth = 2;
+    context.stroke();
+  }
   if (skin.accessory === "cat") {
     context.fillStyle = skin.accent;
     context.beginPath();
@@ -1976,6 +2254,14 @@ function drawDragon(
     context.arc(22, -10, 0.8, 0, Math.PI * 2);
     context.fill();
     context.restore();
+  } else if (skin.accessory === "lego") {
+    context.fillStyle = skin.snout;
+    context.beginPath();
+    context.roundRect(27, -3, 20, 10, 4);
+    context.fill();
+    context.strokeStyle = "#d39622";
+    context.lineWidth = 1.5;
+    context.stroke();
   } else {
     context.fillStyle = skin.snout;
     context.beginPath();
@@ -2021,6 +2307,17 @@ function drawDragon(
     context.moveTo(29, -27);
     context.lineTo(27, -35);
     context.stroke();
+  } else if (skin.accessory === "lego") {
+    context.fillStyle = skin.horn;
+    context.beginPath();
+    context.roundRect(10, -27, 6, 8, 2);
+    context.roundRect(23, -27, 6, 8, 2);
+    context.fill();
+    context.fillStyle = "#70c65a";
+    context.beginPath();
+    context.arc(13, -28, 2.5, 0, Math.PI * 2);
+    context.arc(26, -28, 2.5, 0, Math.PI * 2);
+    context.fill();
   } else if (skin.accessory !== "scansoriopterygid") {
     context.fillStyle = skin.horn;
     context.beginPath();
@@ -2236,6 +2533,153 @@ function drawMuffinScratch(context: CanvasRenderingContext2D, y: number, elapsed
   context.restore();
 }
 
+function drawBathroomBackground(context: CanvasRenderingContext2D, time: number) {
+  const wall = context.createLinearGradient(0, 0, 0, 382);
+  wall.addColorStop(0, "#dce9e8");
+  wall.addColorStop(1, "#f5f2e9");
+  context.fillStyle = wall;
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+
+  context.fillStyle = "#d0dedc";
+  for (let row = 0; row < 8; row += 1) {
+    const tileY = row * 47;
+    const offset = row % 2 === 0 ? 0 : 30;
+    for (let column = -1; column < 17; column += 1) {
+      const tileX = column * 60 + offset;
+      context.fillRect(tileX + 1, tileY + 1, 58, 45);
+      context.fillStyle = "rgba(255, 255, 255, 0.48)";
+      context.fillRect(tileX + 3, tileY + 3, 54, 2);
+      context.fillStyle = "#d0dedc";
+    }
+  }
+
+  context.fillStyle = "rgba(255, 255, 255, 0.38)";
+  context.beginPath();
+  context.roundRect(86, 61, 190, 154, 12);
+  context.fill();
+  const mirror = context.createLinearGradient(92, 68, 250, 203);
+  mirror.addColorStop(0, "#b8d7dc");
+  mirror.addColorStop(0.55, "#eaf7f4");
+  mirror.addColorStop(1, "#b9d1d2");
+  context.fillStyle = mirror;
+  context.beginPath();
+  context.roundRect(94, 69, 174, 138, 8);
+  context.fill();
+  context.strokeStyle = "rgba(255, 255, 255, 0.88)";
+  context.lineWidth = 4;
+  context.stroke();
+  context.fillStyle = "rgba(255, 255, 255, 0.34)";
+  context.beginPath();
+  context.moveTo(112, 82);
+  context.lineTo(151, 82);
+  context.lineTo(118, 189);
+  context.lineTo(104, 189);
+  context.closePath();
+  context.fill();
+
+  const floor = context.createLinearGradient(0, 368, 0, HEIGHT);
+  floor.addColorStop(0, "#c8d2cc");
+  floor.addColorStop(1, "#aabcb6");
+  context.fillStyle = floor;
+  context.fillRect(0, 368, WIDTH, HEIGHT - 368);
+  context.fillStyle = "#f3f0e5";
+  context.fillRect(0, 365, WIDTH, 9);
+  context.strokeStyle = "rgba(111, 139, 137, 0.33)";
+  context.lineWidth = 2;
+  for (let y = 405; y < HEIGHT; y += 43) {
+    context.beginPath();
+    context.moveTo(0, y);
+    context.lineTo(WIDTH, y);
+    context.stroke();
+  }
+  for (let x = -180; x < WIDTH + 180; x += 120) {
+    context.beginPath();
+    context.moveTo(x, 374);
+    context.lineTo(x + 115, HEIGHT);
+    context.stroke();
+  }
+
+  context.fillStyle = "rgba(48, 65, 66, 0.2)";
+  context.beginPath();
+  context.ellipse(737, 466, 155, 20, 0, 0, Math.PI * 2);
+  context.fill();
+
+  const porcelain = context.createLinearGradient(650, 170, 860, 430);
+  porcelain.addColorStop(0, "#ffffff");
+  porcelain.addColorStop(0.52, "#edf5f3");
+  porcelain.addColorStop(1, "#b9cccb");
+  context.fillStyle = porcelain;
+  context.beginPath();
+  context.roundRect(655, 117, 176, 142, 16);
+  context.fill();
+  context.strokeStyle = "#a9bfbe";
+  context.lineWidth = 3;
+  context.stroke();
+  context.fillStyle = "#fff";
+  context.beginPath();
+  context.roundRect(646, 105, 194, 24, 12);
+  context.fill();
+  context.strokeStyle = "#bdcfce";
+  context.lineWidth = 2;
+  context.stroke();
+  context.fillStyle = "#a9bfbe";
+  context.beginPath();
+  context.ellipse(742, 141, 7, 3.5, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "rgba(255, 255, 255, 0.64)";
+  context.fillRect(670, 144, 5, 81);
+
+  context.fillStyle = porcelain;
+  context.beginPath();
+  context.moveTo(666, 230);
+  context.lineTo(820, 230);
+  context.quadraticCurveTo(824, 281, 853, 326);
+  context.quadraticCurveTo(878, 365, 841, 409);
+  context.quadraticCurveTo(816, 439, 748, 442);
+  context.quadraticCurveTo(676, 439, 648, 405);
+  context.quadraticCurveTo(619, 369, 647, 326);
+  context.quadraticCurveTo(670, 283, 666, 230);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = "#a9bfbe";
+  context.lineWidth = 3;
+  context.stroke();
+
+  const seat = context.createLinearGradient(0, 260, 0, 387);
+  seat.addColorStop(0, "#fff");
+  seat.addColorStop(1, "#dce8e7");
+  context.fillStyle = seat;
+  context.beginPath();
+  context.ellipse(750, 321, 112, 67, -0.02, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "#9eb5b5";
+  context.lineWidth = 5;
+  context.stroke();
+  context.fillStyle = "#90bdc4";
+  context.beginPath();
+  context.ellipse(750, 322, 78, 42, -0.02, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "rgba(224, 251, 249, 0.82)";
+  context.beginPath();
+  context.ellipse(724, 309, 37, 10, -0.08, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "rgba(255, 255, 255, 0.7)";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.ellipse(750, 322, 68, 33, -0.02, 0, Math.PI * 2);
+  context.stroke();
+
+  context.fillStyle = "#e7f0ee";
+  context.beginPath();
+  context.ellipse(748, 418, 75, 20, 0, 0, Math.PI);
+  context.fill();
+
+  context.fillStyle = "rgba(255, 255, 255, 0.54)";
+  context.beginPath();
+  context.arc(750, 322 + Math.sin(time * 2.2) * 2, 4, 0, Math.PI * 2);
+  context.fill();
+}
+
 function drawWorld(
   context: CanvasRenderingContext2D,
   world: GameWorld,
@@ -2252,6 +2696,8 @@ function drawWorld(
     drawWindBackground(context, timestamp / 1000);
   } else if (theme.id === "jungle") {
     drawJungleBackground(context, timestamp / 1000);
+  } else if (theme.id === "bathroom") {
+    drawBathroomBackground(context, timestamp / 1000);
   } else {
   const sky = context.createLinearGradient(0, 0, 0, HEIGHT);
   sky.addColorStop(0, theme.sky[0]);
@@ -2414,6 +2860,14 @@ function drawWorld(
     drawFruitRain(context, timestamp / 1000, world.dragonY);
   }
 
+  if (theme.id === "bathroom") {
+    drawPeeRain(context, timestamp / 1000, world.dragonY);
+  }
+
+  if (dragonSkin.id === "poop-dragon") {
+    drawPoopFartTrail(context, world.dragonY, timestamp / 1000);
+  }
+
   for (const obstacle of world.obstacles) {
     if (theme.id === "galaxy") {
       drawSpaceship(context, obstacle.x, waveTime, obstacle.fireHeight);
@@ -2476,9 +2930,15 @@ function FlyingDragonGame() {
   const [score, setScore] = useState(0);
   const [bestScore, setBestScore] = useState(0);
   const [collection, setCollection] = useState(loadDragonCollection);
+  const earnedBadgeIdsRef = useRef(new Set(collection.earnedBadgeIds));
   const [shopOpen, setShopOpen] = useState(false);
+  const [badgesOpen, setBadgesOpen] = useState(false);
+  const badgesOpenRef = useRef(false);
+  const badgesButtonRef = useRef<HTMLButtonElement>(null);
+  const badgesCloseRef = useRef<HTMLButtonElement>(null);
   const [storeTab, setStoreTab] = useState<"backgrounds" | "skins">("backgrounds");
   const [tokenNotice, setTokenNotice] = useState("");
+  const [badgeNotice, setBadgeNotice] = useState("");
   const [fruits, setFruits] = useState(loadDragonfruits);
   const [stock, setStock] = useState<Record<PowerUpId, number>>({ dash: 0, boost: 0, invincible: 0 });
   const [selectedPower, setSelectedPower] = useState<PowerUpId>("dash");
@@ -2529,12 +2989,13 @@ function FlyingDragonGame() {
     stockRef.current = { ...stockRef.current, [id]: stockRef.current[id] - 1 };
     setStock(stockRef.current);
   };
-  const [selectedTheme, setSelectedTheme] = useState<ThemeId>("sky");
+  const [selectedTheme, setSelectedTheme] = useState<ThemeId>("bathroom");
   const selectedThemeRef = useRef(
     WORLD_THEMES.find((theme) => theme.id === selectedTheme) ?? WORLD_THEMES[0],
   );
   const equippedSkinRef = useRef(DRAGON_SKINS[0]);
   const tokenNoticeTimerRef = useRef<number | null>(null);
+  const badgeNoticeTimerRef = useRef<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isFallbackFullscreen, setIsFallbackFullscreen] = useState(false);
   const autoFullscreenAttempted = useRef(false);
@@ -2554,6 +3015,9 @@ function FlyingDragonGame() {
       if (tokenNoticeTimerRef.current !== null) {
         window.clearTimeout(tokenNoticeTimerRef.current);
       }
+      if (badgeNoticeTimerRef.current !== null) {
+        window.clearTimeout(badgeNoticeTimerRef.current);
+      }
     },
     [],
   );
@@ -2566,6 +3030,44 @@ function FlyingDragonGame() {
     }
     tokenNoticeTimerRef.current = window.setTimeout(() => setTokenNotice(""), 2200);
   };
+
+  const awardScoreBadges = (flightScore: number) => {
+    if (!DRAGON_BADGES.some((badge) => badge.score === flightScore)) return;
+    const earned = DRAGON_BADGES.filter(
+      (badge) => flightScore >= badge.score && !earnedBadgeIdsRef.current.has(badge.id),
+    );
+    if (earned.length === 0) return;
+    earned.forEach((badge) => earnedBadgeIdsRef.current.add(badge.id));
+    setCollection((current) => {
+      return {
+        ...current,
+        tokens: current.tokens + earned.reduce((total, badge) => total + badge.reward, 0),
+        earnedBadgeIds: [...current.earnedBadgeIds, ...earned.map((badge) => badge.id)],
+      };
+    });
+    setBadgeNotice(
+      earned.map((badge) => `${badge.icon} Badge earned: ${badge.name}! +${badge.reward} dragon ${badge.reward === 1 ? "token" : "tokens"}`).join(" · "),
+    );
+    if (badgeNoticeTimerRef.current !== null) {
+      window.clearTimeout(badgeNoticeTimerRef.current);
+    }
+    badgeNoticeTimerRef.current = window.setTimeout(() => setBadgeNotice(""), 5000);
+  };
+
+  const openBadges = () => {
+    badgesOpenRef.current = true;
+    setBadgesOpen(true);
+  };
+
+  const closeBadges = () => {
+    badgesOpenRef.current = false;
+    setBadgesOpen(false);
+    badgesButtonRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (badgesOpen) badgesCloseRef.current?.focus();
+  }, [badgesOpen]);
 
   const buyMysteriCloud = () => {
     if (collection.tokens < MYSTERI_CLOUD_COST) return;
@@ -2679,7 +3181,7 @@ function FlyingDragonGame() {
       const delta = previousTime === 0 ? 0 : Math.min((timestamp - previousTime) / 1000, 0.032);
       previousTime = timestamp;
 
-      if (world.phase === "playing") {
+      if (world.phase === "playing" && !badgesOpenRef.current) {
         world.elapsed += delta;
         world.velocity += 1380 * delta;
         world.dragonY += world.velocity * delta;
@@ -2709,6 +3211,7 @@ function FlyingDragonGame() {
             obstacle.passed = true;
             world.score += 1;
             setScore(world.score);
+            awardScoreBadges(world.score);
             while (world.score >= world.nextTokenScore) {
               world.nextTokenScore += 10;
               awardDragonToken();
@@ -2902,6 +3405,14 @@ function FlyingDragonGame() {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (badgesOpenRef.current) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeBadges();
+      }
+      return;
+    }
     if (event.code === "KeyC") {
       event.preventDefault();
       usePower();
@@ -2928,18 +3439,20 @@ function FlyingDragonGame() {
 
   return (
     <div
-      className={`dragon-game${isFallbackFullscreen ? " is-fullscreen" : ""}`}
+      className={`dragon-game${isFallbackFullscreen ? " is-fullscreen" : ""}${badgesOpen ? " is-badges-open" : ""}`}
       ref={gameRef}
       role="group"
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onPointerDown={flap}
       aria-label={
-        selectedTheme === "wind"
-          ? "Flying Dragon game. Press Space, Arrow Up, or tap to fly over whales beneath a windy sky. The wind is only scenery."
-          : selectedTheme === "football"
-            ? "Flying Dragon game. Press Space, Arrow Up, or tap to dodge footballs shot into the air and avoid lightning after 10 points."
-            : "Flying Dragon game. Press Space, Arrow Up, or tap to fly over whale spray and avoid lightning after 10 points."
+        selectedTheme === "bathroom"
+          ? `Flying Dragon game. Press Space, Arrow Up, or tap to fly through a bathroom with a toilet and falling pee, and avoid whale spray. ${equippedSkin.id === "poop-dragon" ? "Green fart clouds follow the poop dragon." : ""}`
+          : selectedTheme === "wind"
+            ? "Flying Dragon game. Press Space, Arrow Up, or tap to fly over whales beneath a windy sky. The wind is only scenery."
+            : selectedTheme === "football"
+              ? "Flying Dragon game. Press Space, Arrow Up, or tap to dodge footballs shot into the air and avoid lightning after 10 points."
+              : "Flying Dragon game. Press Space, Arrow Up, or tap to fly over whale spray and avoid lightning after 10 points."
       }
     >
       <div className="dragon-game-screen">
@@ -2947,11 +3460,13 @@ function FlyingDragonGame() {
           className="dragon-game-canvas"
           ref={canvasRef}
           aria-label={
-            selectedTheme === "wind"
-              ? `A ${equippedSkin.name.toLowerCase()} dragon flying over whales beneath a breezy sky.`
-              : selectedTheme === "football"
-                ? `A ${equippedSkin.name.toLowerCase()} dragon dodging footballs shot into the air at a football match.`
-                : `A ${equippedSkin.name.toLowerCase()} dragon flying over whales, with lightning storms after 10 points.`
+            selectedTheme === "bathroom"
+              ? `${equippedSkin.id === "poop-dragon" ? "A poop dragon" : `A ${equippedSkin.name.toLowerCase()} dragon`} flying through a tiled bathroom with a toilet and pee raining from the sky${equippedSkin.id === "poop-dragon" ? ", leaving a trail of green fart clouds" : ""}.`
+              : selectedTheme === "wind"
+                ? `A ${equippedSkin.name.toLowerCase()} dragon flying over whales beneath a breezy sky.`
+                : selectedTheme === "football"
+                  ? `A ${equippedSkin.name.toLowerCase()} dragon dodging footballs shot into the air at a football match.`
+                  : `A ${equippedSkin.name.toLowerCase()} dragon flying over whales, with lightning storms after 10 points.`
           }
         />
         <div className="game-hud" aria-live="polite">
@@ -2962,6 +3477,17 @@ function FlyingDragonGame() {
             🐉 {collection.tokens}
           </span>
         </div>
+        <button
+          ref={badgesButtonRef}
+          className="dragon-badges-button"
+          type="button"
+          onPointerDown={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+          onClick={openBadges}
+          aria-label={`View badges, ${collection.earnedBadgeIds.filter((id) => DRAGON_BADGES.some((badge) => badge.id === id)).length} of ${DRAGON_BADGES.length} earned`}
+        >
+          🏅 Badges
+        </button>
         <div className="dragon-powerups" onPointerDown={(event) => event.stopPropagation()}>
           <span className="dragon-fruit-count" aria-label={`${fruits} dragonfruits`}>🐲🍈 {fruits}</span>
           {POWER_UPS.map((power) => (
@@ -2991,9 +3517,10 @@ function FlyingDragonGame() {
             Use (C)
           </button>
         </div>
-        {tokenNotice && (
-          <div className="dragon-token-notice" role="status">
-            {tokenNotice}
+        {(badgeNotice || tokenNotice) && (
+          <div className="dragon-notices">
+            {badgeNotice && <div className="dragon-token-notice dragon-badge-notice" role="status">{badgeNotice}</div>}
+            {tokenNotice && <div className="dragon-token-notice" role="status">{tokenNotice}</div>}
           </div>
         )}
         <button
@@ -3223,9 +3750,11 @@ function FlyingDragonGame() {
                   <p className="game-prompt-copy">
                     {phase === "ready"
                       ? "Worlds cost tokens. Earn one every 10 points!"
-                      : selectedTheme === "wind"
-                        ? `You flew past ${score} ${score === 1 ? "whale" : "whales"} beneath the windy sky. Every 10 points earns a dragon token!`
-                        : `You flew past ${score} ${obstacleName}${score === 1 ? "" : "s"}. Every 10 points earns a dragon token!`}
+                      : selectedTheme === "bathroom"
+                        ? `You flew past ${score} ${score === 1 ? "whale" : "whales"} in the bathroom. Every 10 points earns a dragon token!`
+                        : selectedTheme === "wind"
+                          ? `You flew past ${score} ${score === 1 ? "whale" : "whales"} beneath the windy sky. Every 10 points earns a dragon token!`
+                          : `You flew past ${score} ${obstacleName}${score === 1 ? "" : "s"}. Every 10 points earns a dragon token!`}
                   </p>
                   {phase === "ready" ? (
                     <>
@@ -3302,6 +3831,50 @@ function FlyingDragonGame() {
               )}
               <p className="game-rotate-hint">Turn your phone sideways for the best view.</p>
             </div>
+          </div>
+        )}
+        {badgesOpen && (
+          <div
+            className="game-overlay dragon-badges-overlay"
+            onPointerDown={(event) => event.stopPropagation()}
+          >
+            <section
+              className="game-prompt dragon-badges-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="dragon-badges-title"
+              onKeyDown={(event) => {
+                if (event.key === "Tab") {
+                  event.preventDefault();
+                  badgesCloseRef.current?.focus();
+                }
+              }}
+            >
+              <p className="game-prompt-eyebrow">DRAGON ACHIEVEMENTS</p>
+              <h4 id="dragon-badges-title">Dragon badges</h4>
+              <p className="game-prompt-copy">
+                Reach each score in one flight to earn its badge and tokens once.
+                {phase === "playing" && " Your flight is paused."}
+              </p>
+              <ul className="dragon-badges-list">
+                {DRAGON_BADGES.map((badge) => {
+                  const earned = collection.earnedBadgeIds.includes(badge.id);
+                  return (
+                    <li key={badge.id} className={earned ? "is-earned" : undefined}>
+                      <span className="dragon-badge-icon" aria-hidden="true">{badge.icon}</span>
+                      <span className="dragon-badge-details">
+                        <strong>{badge.name}</strong>
+                        <small>Score {badge.score} in one flight · {earned ? "Earned" : `${Math.min(score, badge.score)}/${badge.score}`}</small>
+                      </span>
+                      <span className="dragon-badge-reward">{earned ? "✓ " : "+"}{badge.reward} 🐉</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <button ref={badgesCloseRef} className="dragon-shop-back" type="button" onClick={closeBadges}>
+                ← Back to flight
+              </button>
+            </section>
           </div>
         )}
       </div>
