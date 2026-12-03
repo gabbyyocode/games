@@ -53,7 +53,7 @@
         const v = p.uses && p.uses[a.id];
         uses[a.id] = int(v, 0, a.uses) ? v : a.uses;
       }
-      const equipment = { weapon: null, shield: null, armor: null };
+      const equipment = { weapon: null, shield: null, armor: null, accessory: null };
       for (const slot of Object.keys(equipment)) {
         const n = p.equipment && p.equipment[slot];
         if (n != null) {

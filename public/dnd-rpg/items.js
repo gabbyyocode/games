@@ -12,6 +12,11 @@
     'Warhammer':        { type: 'weapon', die: 8, dmgType: 'bludgeoning', desc: '1d8 bludgeoning.' },
     'Longbow':          { type: 'weapon', die: 8, stat: 'DEX', ranged: true, dmgType: 'piercing', desc: '1d8 piercing, ranged, uses DEX.' },
     'Dagger':           { type: 'weapon', die: 4, stat: 'DEX', dmgType: 'piercing', desc: '1d4 piercing, uses DEX.' },
+    // Boss weapons
+    'Venomfang Dagger':      { type: 'weapon', die: 6, stat: 'DEX', bonus: 2, extraDie: 4, extraType: 'poison', dmgType: 'piercing', desc: '1d6+2 piercing plus 1d4 poison, uses DEX. Grimfang\'s fang.' },
+    'Minotaur Greataxe':     { type: 'weapon', die: 6, count: 2, bonus: 2, hit: 1, twoHanded: true, dmgType: 'slashing', desc: '2d6+2 slashing, +1 to hit. Two-handed. Krag\'s axe.' },
+    'Dragonfire Greatsword': { type: 'weapon', die: 6, count: 2, bonus: 1, twoHanded: true, extraDie: 4, extraType: 'fire', dmgType: 'slashing', desc: '2d6+1 slashing plus 1d4 fire. Two-handed. Forged in Ignis\'s flame.' },
+    'Staff of Flames':       { type: 'weapon', die: 8, finesse: true, bonus: 1, extraDie: 4, extraType: 'fire', dmgType: 'bludgeoning', desc: '1d8+1 bludgeoning plus 1d4 fire (better of STR/DEX). Ignis\'s ember.' },
     // Armor
     'Robes':             { type: 'armor', base: 10, dex: true, desc: 'AC 10 + DEX.' },
     'Leather Armor':    { type: 'armor', base: 11, dex: true, desc: 'AC 11 + DEX.' },
@@ -27,6 +32,10 @@
     'Dungeon Key':        { type: 'key', desc: 'Opens a locked door automatically, no roll needed.' },
     'Town Portal Scroll': { type: 'consumable', desc: 'Outside combat: teleports you to the fountain in Oakhaven Town. Single use.' },
     'Blue Moonpetal':     { type: 'material', desc: 'A night-blooming herb that glows faintly. Sells to the alchemist.' },
+    'Mithral Shard':      { type: 'material', desc: 'A sliver of living silver. Dropped by dragons and bosses.' },
+    'Dragon Scale':       { type: 'material', desc: 'A hard, warm scale from a slain dragon.' },
+    'Shadowsilk Cloak':   { type: 'accessory', ac: 1, trap: 2, desc: 'Accessory. +1 AC and +2 on trap saves. Spun by Vaelith.' },
+    'Spell Scroll of Lightning Bolt': { type: 'consumable', desc: 'Combat only. 4d6 lightning damage, no spell slot needed. Single use.' },
   };
 
   // [item, weight]

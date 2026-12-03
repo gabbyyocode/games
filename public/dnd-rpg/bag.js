@@ -3,14 +3,14 @@
   const { ITEMS } = window.Items;
   const $ = (id) => document.getElementById(id);
   const bag = $('bag');
-  const SLOTS = [['weapon', 'Main Hand'], ['shield', 'Off-Hand'], ['armor', 'Armor']];
+  const SLOTS = [['weapon', 'Main Hand'], ['shield', 'Off-Hand'], ['armor', 'Armor'], ['accessory', 'Accessory']];
   let current = null;
 
   function why(name, item) {
     if (item.type === 'key') return 'Used automatically on doors';
     if (item.type === 'consumable') {
       if (name === 'Town Portal Scroll') return current.mode === 'combat' ? 'Not in combat' : window.Game.where === 'town' ? 'You are already in town' : '';
-      if (name === 'Scroll of Fireball') return current.mode === 'combat' ? '' : 'Combat only';
+      if (name === 'Scroll of Fireball' || name === 'Spell Scroll of Lightning Bolt') return current.mode === 'combat' ? '' : 'Combat only';
       return hero.hp >= hero.maxHp ? 'HP is full' : '';
     }
     return '';
@@ -37,7 +37,7 @@
       row.className = 'bag-item';
       const n = hero.count(name);
       let action = '';
-      if (['weapon', 'armor', 'shield'].includes(item.type)) {
+      if (['weapon', 'armor', 'shield', 'accessory'].includes(item.type)) {
         let block = current.mode === 'combat' ? 'Not in combat' : '';
         if (!block && item.str && hero.abilities.STR < item.str) block = `Needs STR ${item.str}`;
         if (!block && item.type === 'shield' && hero.twoHanded) block = 'Two-handed weapon';

@@ -144,6 +144,7 @@
     if (armor) ac = armor.base + (armor.dex ? Math.min(dex, armor.maxDex ?? Infinity) : 0);
     else if (unarmored) ac += abilityMod(abilities.CON);
     if (eq.shield) ac += ITEMS[eq.shield].ac;
+    if (eq.accessory) ac += ITEMS[eq.accessory].ac || 0;
     return ac;
   }
 
@@ -155,6 +156,7 @@
     return {
       name: eq.weapon, die: w.die, count: w.count || 1, mod: w.stat === 'DEX' ? dex : w.finesse ? Math.max(str, dex) : str,
       hit: w.hit || 0, bonusDmg: w.bonus || 0, dmgType: w.dmgType, ranged: !!w.ranged,
+      extraDie: w.extraDie || 0, extraType: w.extraType || '',
     };
   }
 
@@ -163,7 +165,7 @@
       name: '', race: 'Human', class: 'Fighter', level: 1, xp: 0, gold: 0,
       maxHp: 12, hp: 12, tempAc: 0, speed: 30, hitDie: 10, hpPerLevel: 0,
       abilities: {},
-      equipment: { weapon: null, shield: null, armor: null },
+      equipment: { weapon: null, shield: null, armor: null, accessory: null },
       inventory: {},
       appearance: { ...window.Sprite.DEFAULT },
       spells: [], slots: { cur: 0, max: 0 }, castStat: null,
@@ -210,6 +212,7 @@
       get attackBonus() { const w = this.weaponInfo; return this.proficiencyBonus + w.mod + w.hit + this.levelBonus; },
       get damageBonus() { const w = this.weaponInfo; return w.mod + w.bonusDmg; },
       get twoHanded() { const w = ITEMS[this.equipment.weapon]; return !!(w && w.twoHanded); },
+      get trapBonus() { const a = this.equipment.accessory && ITEMS[this.equipment.accessory]; return a && a.trap ? a.trap : 0; },
 
       // Automatic d6 (used for enemy rolls and saves); Halflings reroll a 1 once. Returns { roll, text }.
       rollD6() {
@@ -226,7 +229,7 @@
       equip(name) {
         const item = ITEMS[name];
         if (!item || this.count(name) < 1) return { ok: false, msg: `You don't have a ${name}.` };
-        const slot = { weapon: 'weapon', armor: 'armor', shield: 'shield' }[item.type];
+        const slot = { weapon: 'weapon', armor: 'armor', shield: 'shield', accessory: 'accessory' }[item.type];
         if (!slot) return { ok: false, msg: `${name} can't be equipped.` };
         if (item.str && this.abilities.STR < item.str) return { ok: false, msg: `${name} requires STR ${item.str}.` };
         if (slot === 'shield' && this.twoHanded) return { ok: false, msg: `You can't use a shield with a two-handed ${this.equipment.weapon}.` };
@@ -280,7 +283,7 @@
         this.maxHp = cls.hp + this.hpPerLevel * this.level;
         this.hp = this.maxHp;
         this.tempAc = 0;
-        this.equipment = { weapon: cls.gear.weapon, armor: cls.gear.armor, shield: cls.gear.shield };
+        this.equipment = { weapon: cls.gear.weapon, armor: cls.gear.armor, shield: cls.gear.shield, accessory: null };
         this.inventory = {};
         this.appearance = window.Sprite.sanitize(build.appearance);
         this.spells = [...cls.spells];
