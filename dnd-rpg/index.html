@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Dungeon RPG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="creating">
+  <main id="app">
+    <section id="hud" aria-label="Character status">
+      <div id="hud-top">
+        <div id="hud-id"><strong id="hud-name"></strong> <span id="hud-class"></span></div>
+        <div id="hud-ac" title="Armor Class">AC <b></b></div>
+        <div id="hud-spd" title="Speed">SPD <b></b></div>
+        <div id="hud-slots" title="Level 1 Spell Slots" hidden>🔮 <b></b></div>
+        <div id="hud-inv" title="Potions of Healing">🧪 <b></b></div>
+        <button id="btn-mute" type="button" aria-label="Mute sound" aria-pressed="false">🔊</button>
+      </div>
+      <div id="hud-sub">
+        <span id="hud-floor"></span>
+        <span id="hud-xp"></span>
+        <span id="hud-gold"></span>
+        <button id="btn-opts" type="button" aria-label="Save / Options">💾 Save / Options</button>
+      </div>
+      <div id="hp" title="Hit Points">
+        <div id="hp-fill"></div>
+        <span id="hp-text"></span>
+      </div>
+      <div id="abilities"></div>
+      <div id="log" aria-live="polite"></div>
+    </section>
+    <canvas id="game" width="480" height="480" aria-label="Dungeon map"></canvas>
+
+    <div id="controls">
+      <div id="dpad">
+        <button class="dbtn up" data-dir="up" aria-label="Up">▲</button>
+        <button class="dbtn left" data-dir="left" aria-label="Left">◀</button>
+        <button class="dbtn right" data-dir="right" aria-label="Right">▶</button>
+        <button class="dbtn down" data-dir="down" aria-label="Down">▼</button>
+      </div>
+      <div id="actions">
+        <button id="interact" aria-label="Action">Action</button>
+        <button id="btn-potion" aria-label="Use potion">🧪 Potion</button>
+        <button id="btn-bag" aria-label="Bag and gear">🎒 Bag / Gear</button>
+        <button id="btn-spells" aria-label="Spells" hidden>✨ Spells</button>
+        <div id="class-btns"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="combat" hidden>
+    <div id="cb-panel">
+      <div class="cb-unit cb-foe">
+        <div class="cb-head"><b id="cb-foe-name">Goblin</b><span id="cb-foe-ac"></span></div>
+        <div class="bar"><div id="cb-foe-fill"></div><em id="cb-foe-text"></em></div>
+        <div id="cb-warn" hidden>🔥 Fire Breath incoming next turn!</div>
+      </div>
+      <div class="cb-unit cb-me">
+        <div class="cb-head"><b id="cb-me-name"></b><span id="cb-me-ac"></span></div>
+        <div class="bar"><div id="cb-me-fill"></div><em id="cb-me-text"></em></div>
+      </div>
+      <div id="cb-log" aria-live="polite"></div>
+      <div id="cb-actions">
+        <button data-act="attack" id="cb-attack">⚔ Attack</button>
+        <button data-act="spells" id="cb-spells-btn">✨ Spells <small id="cb-slots"></small></button>
+        <button data-act="potion">🧪 Potion <small id="cb-potions"></small></button>
+        <button data-act="items">🎒 Use Item</button>
+        <button data-act="flee">🏃 Flee</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="spellbook" hidden>
+    <div id="sb-panel" role="dialog" aria-label="Spellbook">
+      <h2>Spellbook <span id="sb-slots"></span></h2>
+      <div id="sb-list"></div>
+      <button id="sb-close" type="button">Close</button>
+    </div>
+  </div>
+
+  <div id="tray" hidden>
+    <div id="tray-panel" role="dialog" aria-label="Dice tray">
+      <h2 id="tray-title">Roll</h2>
+      <p id="tray-info"></p>
+      <canvas id="tray-die" width="180" height="180"></canvas>
+      <div id="tray-result" aria-live="polite"></div>
+      <button id="tray-roll" type="button">🎲 Roll d6!</button>
+      <div id="tray-skins" aria-label="Dice skins"></div>
+      <small>Space / Enter also rolls</small>
+    </div>
+  </div>
+
+  <div id="bag" hidden>
+    <div id="bag-panel" role="dialog" aria-label="Bag and gear">
+      <h2>Bag / Gear <span id="bag-gold"></span></h2>
+      <div id="bag-equipped"></div>
+      <div id="bag-stats"></div>
+      <div id="bag-list"></div>
+      <button id="bag-close" type="button">Close</button>
+    </div>
+  </div>
+
+  <div id="victory" hidden>
+    <div id="v-panel">
+      <h1>🏆 Victory!</h1>
+      <p>The Young Red Dragon is slain and the dungeon is yours.</p>
+      <dl>
+        <dt>Total turns</dt><dd id="v-turns"></dd>
+        <dt>Gold collected</dt><dd id="v-gold"></dd>
+        <dt>Monsters slain</dt><dd id="v-slain"></dd>
+      </dl>
+      <button id="v-abyss" type="button">🌀 Enter the Endless Abyss</button>
+      <button id="v-town" type="button">🏘 Return to Town</button>
+      <button id="v-again" type="button">Return to Title</button>
+    </div>
+  </div>
+
+  <div id="opts" hidden>
+    <div id="opts-panel" role="dialog" aria-label="Save and options">
+      <h2>Save / Options</h2>
+      <button id="opt-save" type="button">💾 Save Game</button>
+      <button id="opt-music" type="button">🎵 Music: On</button>
+      <button id="opt-export" type="button">📤 Export Save Code</button>
+      <textarea id="opt-code" rows="4" spellcheck="false" autocomplete="off" placeholder="Save code appears here. Paste a code here to import."></textarea>
+      <button id="opt-import" type="button">📥 Import Save Code</button>
+      <button id="opt-new" type="button" class="danger">🗑 New Game</button>
+      <div id="opt-confirm" hidden>
+        <p>⚠ Starting a new game erases your saved run on this device. Export a save code first if you want a backup.</p>
+        <div class="row"><button id="opt-wipe" type="button" class="danger">Yes, erase and restart</button><button id="opt-cancel" type="button">Cancel</button></div>
+      </div>
+      <p id="opt-msg" aria-live="polite"></p>
+      <button id="opt-close" type="button">Close</button>
+    </div>
+  </div>
+
+  <div id="talk" hidden>
+    <div id="talk-panel" role="dialog" aria-label="Conversation">
+      <div id="talk-head">
+        <canvas id="talk-portrait" width="48" height="48"></canvas>
+        <b id="talk-name"></b>
+        <span id="talk-gold"></span>
+      </div>
+      <p id="talk-text"></p>
+      <div id="talk-list" hidden></div>
+      <div id="talk-choices"></div>
+    </div>
+  </div>
+
+  <div id="trophies" hidden>
+    <div id="trophy-panel" role="dialog" aria-label="Trophies and achievements">
+      <h2>🏆 Trophies / Achievements</h2>
+      <div id="trophy-list"></div>
+      <p id="trophy-perk"></p>
+      <p id="trophy-rec"></p>
+      <h3>🎲 Dice Skins</h3>
+      <div id="trophy-skins"></div>
+      <p id="trophy-skin-msg" aria-live="polite"></p>
+      <button id="trophy-close" type="button">Close</button>
+    </div>
+  </div>
+  <div id="ach-banner" aria-live="polite"></div>
+
+  <div id="save-toast" aria-live="polite"></div>
+  <div id="toast" aria-live="polite"></div>
+  <script src="sprite.js"></script>
+
+  <div id="creation" role="dialog" aria-modal="true" aria-label="Character creation">
+    <div id="cr-panel">
+      <h1>Create Your Hero</h1>
+      <button id="cr-continue" type="button" hidden></button>
+      <button id="cr-import" type="button">Import Save Code</button>
+      <button id="cr-trophies" type="button">🏆 Trophies / Achievements</button>
+      <label id="cr-vet" hidden><input id="cr-vet-box" type="checkbox"> ⭐ Veteran Adventurer: +50 gold and 1 extra Potion of Healing</label>
+      <label class="cr-h" for="cr-name">Name</label>
+      <input id="cr-name" type="text" maxlength="16" placeholder="Adventurer" autocomplete="off" enterkeyhint="done">
+      <h2 class="cr-h">Race</h2>
+      <div id="cr-races" class="cards"></div>
+      <h2 class="cr-h">Class</h2>
+      <div id="cr-classes" class="cards"></div>
+      <h2 class="cr-h">Customize Appearance</h2>
+      <div id="cr-look">
+        <canvas id="cr-preview" width="96" height="96" aria-label="Character preview (tap to turn)"></canvas>
+        <div id="cr-look-opts">
+          <div class="lk"><span>Skin Tone</span><div id="sw-skin" class="swatches"></div></div>
+          <div class="lk"><span>Hair Style</span>
+            <div class="stepper"><button id="hs-prev" type="button" aria-label="Previous hair style">◀</button><b id="hs-name"></b><button id="hs-next" type="button" aria-label="Next hair style">▶</button></div>
+          </div>
+          <div class="lk"><span>Hair Color</span><div id="sw-hair" class="swatches"></div></div>
+          <div class="lk"><span>Outfit Color</span><div id="sw-outfit" class="swatches"></div></div>
+        </div>
+      </div>
+      <h2 class="cr-h">Abilities <button id="cr-suggest" type="button">Suggested</button></h2>
+      <div class="ab-head"><span></span><span>Base</span><span>Race</span><span>Total</span><span>Mod</span></div>
+      <div id="cr-abilities"></div>
+      <div id="cr-summary"></div>
+      <button id="cr-start" type="button">Start Adventure</button>
+    </div>
+  </div>
+  <script src="audio.js"></script>
+  <script src="ach.js"></script>
+  <script src="items.js"></script>
+  <script src="dnd.js"></script>
+  <script src="tray.js"></script>
+  <script src="hud.js"></script>
+  <script src="spells.js"></script>
+  <script src="bag.js"></script>
+  <script src="combat.js"></script>
+  <script src="creation.js"></script>
+  <script src="floors.js"></script>
+  <script src="world.js"></script>
+  <script src="endless.js"></script>
+  <script src="town.js"></script>
+  <script src="companion.js"></script>
+  <script src="game.js"></script>
+  <script src="save.js"></script>
+</body>
+</html>
