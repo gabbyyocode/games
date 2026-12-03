@@ -185,7 +185,7 @@ function App() {
               <p className="eyebrow">The little game shelf</p>
               <h2 id="games-title">Pick a game. <span>Hit the road.</span></h2>
             </div>
-            <p className="section-aside">Two little games.<br />A whole lot to play.</p>
+            <p className="section-aside">Three little games.<br />A whole lot to play.</p>
           </div>
 
           <div className="game-shelf">
@@ -210,6 +210,18 @@ function App() {
                 <h3>Mathic Driver</h3>
                 <p>Remember the math question, then steer into the right answer as it comes down the road.</p>
                 <a className="button button-outline" href="?game=mathic-driver">Play Mathic Driver <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+
+            <article className="game-card game-shelf-card">
+              <div className="game-info">
+                <div className="game-meta">
+                  <span className="status"><span /> NOW PLAYABLE</span>
+                  <span className="game-number">NO. 003</span>
+                </div>
+                <h3>Dungeon RPG</h3>
+                <p>A pocket D&amp;D adventure: pick a class, explore Oakhaven and the Whispering Woods, roll a d6, and take on the dungeon.</p>
+                <a className="button button-outline" href="dnd-rpg/index.html">Play Dungeon RPG <span aria-hidden="true">→</span></a>
               </div>
             </article>
           </div>
