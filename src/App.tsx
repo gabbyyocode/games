@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import "./App.css";
 import FlyingDragonGame from "./FlyingDragonGame";
 import MathicDriverGame from "./MathicDriverGame";
+import MiniGames from "./MiniGames";
 
 function DragonArtwork() {
   const id = useId().replace(/:/g, "");
@@ -70,7 +71,8 @@ function App() {
   const homePath = window.location.pathname;
   const isDragonPage = game === "flying-dragon";
   const isMathicPage = game === "mathic-driver";
-  const isGamePage = isDragonPage || isMathicPage;
+  const isMiniGamesPage = game === "mini-games";
+  const isGamePage = isDragonPage || isMathicPage || isMiniGamesPage;
   const [visitCount, setVisitCount] = useState<string | null>(null);
 
   useEffect(() => {
@@ -78,10 +80,12 @@ function App() {
       document.title = "Flying Dragon — Gabby Yo Games";
     } else if (isMathicPage) {
       document.title = "Mathic Driver — Gabby Yo Games";
+    } else if (isMiniGamesPage) {
+      document.title = "Gabs' Mini Games — Gabby Yo Games";
     } else {
       document.title = "Gabby Yo Games — Little worlds, big adventures";
     }
-  }, [isDragonPage, isMathicPage]);
+  }, [isDragonPage, isMathicPage, isMiniGamesPage]);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,15 +138,21 @@ function App() {
               <span aria-hidden="true">←</span> All games
             </a>
             <div className="game-page-heading">
-              <p className="eyebrow">{isDragonPage ? "GAME NO. 001" : "GAME NO. 002"}</p>
-              <h1 id="game-page-title">{isDragonPage ? "Flying Dragon" : "Mathic Driver"}</h1>
+              <p className="eyebrow">{isDragonPage ? "GAME NO. 001" : isMathicPage ? "GAME NO. 002" : "GAME NO. 004"}</p>
+              <h1 id="game-page-title">{isDragonPage ? "Flying Dragon" : isMathicPage ? "Mathic Driver" : "Gabs' Mini Games"}</h1>
               <p>
                 {isDragonPage
                   ? "Fly over the whales, then stop tapping to dive under lightning after 10 points. How far can you fly?"
-                  : "Look through the windshield, remember the problem, then steer into the right answer."}
+                  : isMathicPage
+                    ? "Look through the windshield, remember the problem, then steer into the right answer."
+                    : "Choose from five quick games, challenge a friend, or take on a bot."}
               </p>
             </div>
-            {isDragonPage ? (
+            {isMiniGamesPage ? (
+              <article className="game-card mini-games-page-card">
+                <MiniGames />
+              </article>
+            ) : isDragonPage ? (
               <article className="game-card game-feature game-page-card">
                 <FlyingDragonGame />
               </article>
@@ -185,7 +195,7 @@ function App() {
               <p className="eyebrow">The little game shelf</p>
               <h2 id="games-title">Pick a game. <span>Hit the road.</span></h2>
             </div>
-            <p className="section-aside">Three little games.<br />A whole lot to play.</p>
+            <p className="section-aside">Four little games.<br />A whole lot to play.</p>
           </div>
 
           <div className="game-shelf">
@@ -222,6 +232,18 @@ function App() {
                 <h3>Dungeon RPG</h3>
                 <p>A pocket D&amp;D adventure: pick a class, explore Oakhaven and the Whispering Woods, roll a d6, and take on the dungeon.</p>
                 <a className="button button-outline" href="dnd-rpg/index.html">Play Dungeon RPG <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+
+            <article className="game-card game-shelf-card">
+              <div className="game-info">
+                <div className="game-meta">
+                  <span className="status"><span /> NOW PLAYABLE</span>
+                  <span className="game-number">NO. 004</span>
+                </div>
+                <h3>Gabs' Mini Games</h3>
+                <p>Play tic-tac-toe, Connect Four, chess, Reversi, and Rock Paper Scissors with a friend or a bot.</p>
+                <a className="button button-outline" href="?game=mini-games">Play Mini Games <span aria-hidden="true">→</span></a>
               </div>
             </article>
           </div>
