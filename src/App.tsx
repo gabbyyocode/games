@@ -144,12 +144,12 @@ function App() {
         <nav aria-label="Main navigation">
           {isAllGamesView ? (
             <>
-              <a href={`${homePath}#top`}>The games</a>
+              <a href={`${homePath}?view=all-games`} aria-current="page">All Games</a>
               <a className="nav-cta" href={homePath}>Home</a>
             </>
           ) : isGamePage ? (
             <>
-              <a href={`${homePath}#games`}>All games</a>
+              <a href={`${homePath}?view=all-games`}>All games</a>
               <a className="nav-cta" href={homePath}>Home</a>
             </>
           ) : (
@@ -264,7 +264,7 @@ function App() {
           </section>
         ) : isGamePage ? (
           <section className="game-page" aria-labelledby="game-page-title">
-            <a className="text-link game-page-back" href={`${homePath}#games`}>
+            <a className="text-link game-page-back" href={`${homePath}?view=all-games`}>
               <span aria-hidden="true">←</span> All games
             </a>
             <div className="game-page-heading">
@@ -286,11 +286,11 @@ function App() {
             </div>
             {isPhysicsSandboxPage ? (
               <article className="game-card physics-sandbox-page-card">
-                <PhysicsSandbox onBack={() => { window.location.href = `${homePath}#games`; }} />
+                <PhysicsSandbox onBack={() => { window.location.href = `${homePath}?view=all-games`; }} />
               </article>
             ) : isPlatformFighterPage ? (
               <article className="game-card platform-fighter-page-card">
-                <PlatformFighter onBack={() => { window.location.href = `${homePath}#games`; }} />
+                <PlatformFighter onBack={() => { window.location.href = `${homePath}?view=all-games`; }} />
               </article>
             ) : isMiniGamesPage ? (
               <article className="game-card mini-games-page-card">
@@ -461,7 +461,7 @@ function App() {
         </a>
         <p>Made with a little magic <span aria-hidden="true">♥</span> © 2026 Gabby Yo Games</p>
         {visitCount !== null && <p className="footer-counter">Site visits: {visitCount}</p>}
-        <a className="footer-top" href={isGamePage ? `${homePath}#games` : "#top"}>{isGamePage ? "All games ↑" : "Back to top ↑"}</a>
+        <a className="footer-top" href={isGamePage ? `${homePath}?view=all-games` : "#top"}>{isGamePage ? "All games ↑" : "Back to top ↑"}</a>
       </footer>
     </div>
   );
