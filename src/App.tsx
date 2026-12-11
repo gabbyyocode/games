@@ -3,6 +3,9 @@ import "./App.css";
 import FlyingDragonGame from "./FlyingDragonGame";
 import MathicDriverGame from "./MathicDriverGame";
 import MiniGames from "./MiniGames";
+import HorrorGameMultiRoom from "./HorrorGameMultiRoom";
+import PlatformFighter from "./PlatformFighter";
+import PhysicsSandbox from "./PhysicsSandbox";
 
 function DragonArtwork() {
   const id = useId().replace(/:/g, "");
@@ -72,7 +75,10 @@ function App() {
   const isDragonPage = game === "flying-dragon";
   const isMathicPage = game === "mathic-driver";
   const isMiniGamesPage = game === "mini-games";
-  const isGamePage = isDragonPage || isMathicPage || isMiniGamesPage;
+  const isHorrorPage = game === "horror";
+  const isPlatformFighterPage = game === "platform-fighter";
+  const isPhysicsSandboxPage = game === "physics-sandbox";
+  const isGamePage = isDragonPage || isMathicPage || isMiniGamesPage || isHorrorPage || isPlatformFighterPage || isPhysicsSandboxPage;
   const [visitCount, setVisitCount] = useState<string | null>(null);
 
   useEffect(() => {
@@ -82,10 +88,16 @@ function App() {
       document.title = "Mathic Driver — Gabby Yo Games";
     } else if (isMiniGamesPage) {
       document.title = "Gabs' Mini Games — Gabby Yo Games";
+    } else if (isHorrorPage) {
+      document.title = "Abandoned — Gabby Yo Games";
+    } else if (isPlatformFighterPage) {
+      document.title = "Neon Rivals — Gabby Yo Games";
+    } else if (isPhysicsSandboxPage) {
+      document.title = "Workshop Basin — Gabby Yo Games";
     } else {
       document.title = "Gabby Yo Games — Little worlds, big adventures";
     }
-  }, [isDragonPage, isMathicPage, isMiniGamesPage]);
+  }, [isDragonPage, isMathicPage, isMiniGamesPage, isHorrorPage, isPlatformFighterPage, isPhysicsSandboxPage]);
 
   useEffect(() => {
     let cancelled = false;
@@ -138,17 +150,31 @@ function App() {
               <span aria-hidden="true">←</span> All games
             </a>
             <div className="game-page-heading">
-              <p className="eyebrow">{isDragonPage ? "GAME NO. 001" : isMathicPage ? "GAME NO. 002" : "GAME NO. 004"}</p>
-              <h1 id="game-page-title">{isDragonPage ? "Flying Dragon" : isMathicPage ? "Mathic Driver" : "Gabs' Mini Games"}</h1>
+              <p className="eyebrow">{isDragonPage ? "GAME NO. 001" : isMathicPage ? "GAME NO. 002" : isMiniGamesPage ? "GAME NO. 004" : isPlatformFighterPage ? "GAME NO. 006" : isPhysicsSandboxPage ? "GAME NO. 007" : "GAME NO. 005"}</p>
+              <h1 id="game-page-title">{isDragonPage ? "Flying Dragon" : isMathicPage ? "Mathic Driver" : isMiniGamesPage ? "Gabs' Mini Games" : isPlatformFighterPage ? "Neon Rivals" : isPhysicsSandboxPage ? "Workshop Basin" : "Abandoned"}</h1>
               <p>
                 {isDragonPage
                   ? "Fly over the whales, then stop tapping to dive under lightning after 10 points. How far can you fly?"
                   : isMathicPage
                     ? "Look through the windshield, remember the problem, then steer into the right answer."
-                    : "Choose from five quick games, challenge a friend, or take on a bot."}
+                    : isMiniGamesPage
+                      ? "Choose from five quick games, challenge a friend, or take on a bot."
+                      : isPlatformFighterPage
+                        ? "Choose your fighters, build custom platforms, and battle on an original backdrop."
+                        : isPhysicsSandboxPage
+                          ? "Spawn original physics props, try tools, and experiment in a roomy workshop."
+                          : "Trapped alone in an abandoned building during a storm. The environment changes when you're not looking. How long can you survive?"}
               </p>
             </div>
-            {isMiniGamesPage ? (
+            {isPhysicsSandboxPage ? (
+              <article className="game-card physics-sandbox-page-card">
+                <PhysicsSandbox onBack={() => { window.location.href = `${homePath}#games`; }} />
+              </article>
+            ) : isPlatformFighterPage ? (
+              <article className="game-card platform-fighter-page-card">
+                <PlatformFighter onBack={() => { window.location.href = `${homePath}#games`; }} />
+              </article>
+            ) : isMiniGamesPage ? (
               <article className="game-card mini-games-page-card">
                 <MiniGames />
               </article>
@@ -156,9 +182,13 @@ function App() {
               <article className="game-card game-feature game-page-card">
                 <FlyingDragonGame />
               </article>
-            ) : (
+            ) : isMathicPage ? (
               <article className="game-card mathic-game-card game-page-card">
                 <MathicDriverGame />
+              </article>
+            ) : (
+              <article className="game-card horror-game-card game-page-card">
+                <HorrorGameMultiRoom />
               </article>
             )}
           </section>
@@ -239,11 +269,35 @@ function App() {
               <div className="game-info">
                 <div className="game-meta">
                   <span className="status"><span /> NOW PLAYABLE</span>
-                  <span className="game-number">NO. 004</span>
+                  <span className="game-number">NO. 005</span>
                 </div>
-                <h3>Gabs' Mini Games</h3>
-                <p>Play tic-tac-toe, Connect Four, chess, Reversi, and Rock Paper Scissors with a friend or a bot.</p>
-                <a className="button button-outline" href="?game=mini-games">Play Mini Games <span aria-hidden="true">→</span></a>
+                <h3>Abandoned</h3>
+                <p>Trapped alone in an abandoned building during a storm. The environment changes when you're not looking. How long can you survive?</p>
+                <a className="button button-outline" href="?game=horror">Play Abandoned <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+
+            <article className="game-card game-shelf-card">
+              <div className="game-info">
+                <div className="game-meta">
+                  <span className="status"><span /> STAGE 1</span>
+                  <span className="game-number">NO. 006</span>
+                </div>
+                <h3>Neon Rivals</h3>
+                <p>A tiny platform-fighter prototype. Stage 1 includes the window, stage, gravity, and test robot.</p>
+                <a className="button button-outline" href="?game=platform-fighter">Play Neon Rivals <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+
+            <article className="game-card game-shelf-card">
+              <div className="game-info">
+                <div className="game-meta">
+                  <span className="status"><span /> PLAYABLE PROTOTYPE</span>
+                  <span className="game-number">NO. 007</span>
+                </div>
+                <h3>Workshop Basin</h3>
+                <p>Spawn a helper bot and physics props, then grab, freeze, repair, or blast them around a test workshop.</p>
+                <a className="button button-outline" href="?game=physics-sandbox">Enter Workshop Basin <span aria-hidden="true">→</span></a>
               </div>
             </article>
           </div>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Fighter - Stage 1</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100vw;
+      height: 100vh;
+      background-color: #0f0f1e;
+      font-family: Arial, sans-serif;
+    }
+    #game-container {
+      border: 2px solid #4a90e2;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
+  <script>
+    // ============================================================================
+    // STAGE 1: Basic Game Window, Stage, Camera, and Test Character
+    // ============================================================================
+    // This is the entry point for the platform fighter game.
+    // It initializes Phaser and sets up a basic scene with:
+    // - A game window (800x600)
+    // - A platform stage with boundaries
+    // - A test character (blue robot)
+    // - Gravity and basic physics
+    // ============================================================================
+
+    class PlatformFighterScene extends Phaser.Scene {
+      constructor() {
+        super({ key: 'PlatformFighterScene' });
+      }
+
+      create() {
+        // Create the stage background
+        this.cameras.main.setBounds(0, 0, 800, 600);
+        this.physics.world.setBounds(0, 0, 800, 600);
+        this.add.rectangle(400, 300, 800, 600, 0x1a1a2e).setOrigin(0.5); // Dark background
+
+        // Create the main platform (stage)
+        // The platform is a rectangular stage with boundaries
+        const platformHeight = 100;
+        const platformY = 500;
+        this.add.rectangle(400, platformY, 600, platformHeight, 0x444476).setOrigin(0.5);
+        
+        // Create left and right platform boundaries (blast zones - semi-transparent red)
+        this.add.rectangle(-50, 300, 100, 600, 0xff0000, 0.1).setOrigin(0.5);
+        this.add.rectangle(850, 300, 100, 600, 0xff0000, 0.1).setOrigin(0.5);
+
+        // Create a test character (blue robot)
+        // For now, it's just a simple rectangle with physics
+        const testPlayer = this.add.rectangle(200, platformY - 60, 40, 60, 0x4a90e2);
+        testPlayer.setOrigin(0.5);
+        
+        // Add physics to the test player
+        this.physics.add.existing(testPlayer, false);
+        testPlayer.body.setBounce(0.2);
+        testPlayer.body.setCollideWorldBounds(true);
+        testPlayer.body.setDrag(0.1);
+        testPlayer.body.setMaxVelocity(300, 500);
+        
+        // Add a static physics body for the main platform
+        const platformBody = this.physics.add.staticGroup();
+        const platform = this.add.rectangle(400, platformY, 600, platformHeight, 0x444476).setOrigin(0.5);
+        platformBody.add(platform);
+
+        // Collide the player with the platform
+        this.physics.add.collider(testPlayer, platformBody);
+
+        // Store for later use
+        this.testPlayer = testPlayer;
+        this.platform = platformBody;
+        this.platformY = platformY;
+
+        // Add HUD text
+        this.add.text(16, 16, 'Platform Fighter - Stage 1: Basic Window & Physics', {
+          fontSize: '14px',
+          color: '#ffffff',
+          fontFamily: 'Arial'
+        });
+        this.add.text(16, 36, 'Blue robot should fall and land on the platform', {
+          fontSize: '12px',
+          color: '#aaaaaa',
+          fontFamily: 'Arial'
+        });
+      }
+
+      update() {
+        // For Stage 1, we just let gravity and physics work
+        // The test player will fall due to gravity
+      }
+    }
+
+    // Create the Phaser game
+    const config = {
+      type: Phaser.AUTO,
+      width: 800,
+      height: 600,
+      physics: {
+        default: 'arcade',
+        arcade: {
+          gravity: { x: 0, y: 500 }, // Gravity pointing down
+          debug: false,
+        },
+      },
+      scene: PlatformFighterScene,
+      parent: 'game-container',
+      scale: {
+        mode: Phaser.Scale.CENTER_BOTH,
+      },
+    };
+
+    const game = new Phaser.Game(config);
+  </script>
+</body>
+</html>
