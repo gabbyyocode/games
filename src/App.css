@@ -90,6 +90,19 @@
   border-color: var(--color-lilac);
 }
 
+.site-header nav .nav-games-button {
+  padding: 11px 16px;
+  color: var(--color-text);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  transition: all 160ms ease;
+}
+
+.site-header nav .nav-games-button:hover {
+  border-color: var(--color-lilac);
+  color: var(--color-lilac);
+}
+
 .hero {
   min-height: 555px;
   position: relative;
@@ -298,6 +311,33 @@ h3 {
 .games-section {
   padding: 60px 0 82px;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.all-games-page {
+  padding: 60px 0 82px;
+}
+
+.all-games-header {
+  margin-bottom: 42px;
+}
+
+.all-games-header .eyebrow {
+  margin-bottom: 11px;
+}
+
+.all-games-header h1 {
+  margin-bottom: 16px;
+  font-size: clamp(28px, 3.5vw, 38px);
+  font-weight: 600;
+  letter-spacing: -1.7px;
+  line-height: 1.16;
+}
+
+.all-games-header p {
+  margin: 0;
+  color: #908e9e;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .section-heading {

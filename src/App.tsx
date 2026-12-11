@@ -70,7 +70,9 @@ function DragonArtwork() {
 }
 
 function App() {
-  const game = new URLSearchParams(window.location.search).get("game");
+  const params = new URLSearchParams(window.location.search);
+  const game = params.get("game");
+  const isAllGamesView = params.get("view") === "all-games";
   const homePath = window.location.pathname;
   const isDragonPage = game === "flying-dragon";
   const isMathicPage = game === "mathic-driver";
@@ -94,10 +96,12 @@ function App() {
       document.title = "Neon Rivals — Gabby Yo Games";
     } else if (isPhysicsSandboxPage) {
       document.title = "Workshop Basin — Gabby Yo Games";
+    } else if (isAllGamesView) {
+      document.title = "All Games — Gabby Yo Games";
     } else {
       document.title = "Gabby Yo Games — Little worlds, big adventures";
     }
-  }, [isDragonPage, isMathicPage, isMiniGamesPage, isHorrorPage, isPlatformFighterPage, isPhysicsSandboxPage]);
+  }, [isDragonPage, isMathicPage, isMiniGamesPage, isHorrorPage, isPlatformFighterPage, isPhysicsSandboxPage, isAllGamesView]);
 
   useEffect(() => {
     let cancelled = false;
@@ -138,13 +142,127 @@ function App() {
           <span>gabby yo <strong>games</strong></span>
         </a>
         <nav aria-label="Main navigation">
-          <a href={isGamePage ? `${homePath}#games` : "#games"}>{isGamePage ? "All games" : "The games"}</a>
-          <a className="nav-cta" href={isGamePage ? homePath : "#about"}>{isGamePage ? "Home" : "A little about"}</a>
+          {isAllGamesView ? (
+            <>
+              <a href={`${homePath}#top`}>The games</a>
+              <a className="nav-cta" href={homePath}>Home</a>
+            </>
+          ) : isGamePage ? (
+            <>
+              <a href={`${homePath}#games`}>All games</a>
+              <a className="nav-cta" href={homePath}>Home</a>
+            </>
+          ) : (
+            <>
+              <a href={`${homePath}?view=all-games`} className="nav-games-button">All Games</a>
+              <a className="nav-cta" href="#about">A little about</a>
+            </>
+          )}
         </nav>
       </header>
 
       <main id="top">
-        {isGamePage ? (
+        {isAllGamesView ? (
+          <section className="all-games-page" aria-labelledby="all-games-title">
+            <div className="all-games-header">
+              <p className="eyebrow">The little game shelf</p>
+              <h1 id="all-games-title">All the games</h1>
+              <p>Pick a world and come play.</p>
+            </div>
+
+            <div className="game-shelf">
+              <article className="game-card game-shelf-card">
+                <div className="game-info">
+                  <div className="game-meta">
+                    <span className="status"><span /> NOW PLAYABLE</span>
+                    <span className="game-number">NO. 001</span>
+                  </div>
+                  <h3>Flying Dragon</h3>
+                  <p>Fly over the whales, then stop tapping to dive under lightning after 10 points. How far can you fly?</p>
+                  <a className="button button-outline" href="?game=flying-dragon">Play Flying Dragon <span aria-hidden="true">→</span></a>
+                </div>
+              </article>
+
+              <article className="game-card game-shelf-card">
+                <div className="game-info">
+                  <div className="game-meta">
+                    <span className="status"><span /> NOW PLAYABLE</span>
+                    <span className="game-number">NO. 002</span>
+                  </div>
+                  <h3>Mathic Driver</h3>
+                  <p>Remember the math question, then steer into the right answer as it comes down the road.</p>
+                  <a className="button button-outline" href="?game=mathic-driver">Play Mathic Driver <span aria-hidden="true">→</span></a>
+                </div>
+              </article>
+
+              <article className="game-card game-shelf-card">
+                <div className="game-info">
+                  <div className="game-meta">
+                    <span className="status"><span /> NOW PLAYABLE</span>
+                    <span className="game-number">NO. 003</span>
+                  </div>
+                  <h3>Dungeon RPG</h3>
+                  <p>A pocket D&amp;D adventure: pick a class, explore Oakhaven and the Whispering Woods, roll a d6, and take on the dungeon.</p>
+                  <a className="button button-outline" href="dnd-rpg/index.html">Play Dungeon RPG <span aria-hidden="true">→</span></a>
+                </div>
+              </article>
+
+              <article className="game-card game-shelf-card">
+                <div className="game-info">
+                  <div className="game-meta">
+                    <span className="status"><span /> NOW PLAYABLE</span>
+                    <span className="game-number">NO. 004</span>
+                  </div>
+                  <h3>Gabs' Mini Games</h3>
+                  <p>Choose from five quick games, challenge a friend, or take on a bot.</p>
+                  <a className="button button-outline" href="?game=mini-games">Play Mini Games <span aria-hidden="true">→</span></a>
+                </div>
+              </article>
+
+              <article className="game-card game-shelf-card">
+                <div className="game-info">
+                  <div className="game-meta">
+                    <span className="status"><span /> NOW PLAYABLE</span>
+                    <span className="game-number">NO. 005</span>
+                  </div>
+                  <h3>Abandoned</h3>
+                  <p>Trapped alone in an abandoned building during a storm. The environment changes when you're not looking. How long can you survive?</p>
+                  <a className="button button-outline" href="?game=horror">Play Abandoned <span aria-hidden="true">→</span></a>
+                </div>
+              </article>
+
+              <article className="game-card game-shelf-card">
+                <div className="game-info">
+                  <div className="game-meta">
+                    <span className="status"><span /> STAGE 1</span>
+                    <span className="game-number">NO. 006</span>
+                  </div>
+                  <h3>Neon Rivals</h3>
+                  <p>A tiny platform-fighter prototype. Stage 1 includes the window, stage, gravity, and test robot.</p>
+                  <a className="button button-outline" href="?game=platform-fighter">Play Neon Rivals <span aria-hidden="true">→</span></a>
+                </div>
+              </article>
+
+              <article className="game-card game-shelf-card">
+                <div className="game-info">
+                  <div className="game-meta">
+                    <span className="status"><span /> PLAYABLE PROTOTYPE</span>
+                    <span className="game-number">NO. 007</span>
+                  </div>
+                  <h3>Workshop Basin</h3>
+                  <p>Spawn a helper bot and physics props, then grab, freeze, repair, or blast them around a test workshop.</p>
+                  <a className="button button-outline" href="?game=physics-sandbox">Enter Workshop Basin <span aria-hidden="true">→</span></a>
+                </div>
+              </article>
+            </div>
+
+            <div className="coming-soon">
+              <span className="coming-icon" aria-hidden="true">＋</span>
+              <p><strong>More little worlds are on the way.</strong> The next idea could be anything.</p>
+              <span className="coming-doodle" aria-hidden="true">✦</span>
+            </div>
+          </section>
+        ) : isGamePage ? (
           <section className="game-page" aria-labelledby="game-page-title">
             <a className="text-link game-page-back" href={`${homePath}#games`}>
               <span aria-hidden="true">←</span> All games
@@ -225,7 +343,7 @@ function App() {
               <p className="eyebrow">The little game shelf</p>
               <h2 id="games-title">Pick a game. <span>Hit the road.</span></h2>
             </div>
-            <p className="section-aside">Four little games.<br />A whole lot to play.</p>
+            <p className="section-aside">Seven little games.<br />A whole lot to play.</p>
           </div>
 
           <div className="game-shelf">
@@ -262,6 +380,18 @@ function App() {
                 <h3>Dungeon RPG</h3>
                 <p>A pocket D&amp;D adventure: pick a class, explore Oakhaven and the Whispering Woods, roll a d6, and take on the dungeon.</p>
                 <a className="button button-outline" href="dnd-rpg/index.html">Play Dungeon RPG <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+
+            <article className="game-card game-shelf-card">
+              <div className="game-info">
+                <div className="game-meta">
+                  <span className="status"><span /> NOW PLAYABLE</span>
+                  <span className="game-number">NO. 004</span>
+                </div>
+                <h3>Gabs' Mini Games</h3>
+                <p>Choose from five quick games, challenge a friend, or take on a bot.</p>
+                <a className="button button-outline" href="?game=mini-games">Play Mini Games <span aria-hidden="true">→</span></a>
               </div>
             </article>
 
